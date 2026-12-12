@@ -1,0 +1,9 @@
+{
+  "metadataBase": "https://videograbtool.com",
+  "title": {
+    "default": "Free Online Video Tools | VideoGrabTool",
+    "template": "%s | VideoGrabTool"
+  },
+  "description": "Free browser-based video tools. Calculate bitrate and size, make thumbnails, or compress video locally on your device.",
+  "keywords": ["video bitrate calculator", "video size calculator", "video thumbnail maker", "video thumbnail resizer", "browser video compressor", "browser video tools"]
+}
