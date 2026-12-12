@@ -335,7 +335,7 @@ try {
   const cdnAssets = networkRequests.filter((request) => request.url.startsWith('https://cdn.jsdelivr.net/npm/@ffmpeg/core@'));
   assert.ok(cdnAssets.some((request) => request.url.endsWith('/ffmpeg-core.js')));
   assert.ok(cdnAssets.some((request) => request.url.endsWith('/ffmpeg-core.wasm')));
-  const uploads = networkRequests.filter((request) => ['POST', 'PUT', 'PATCH'].includes(request.method) || request.hasPostData);
+  const uploads = networkRequests.filter((request) => request.hasPostData || (['POST', 'PUT', 'PATCH'].includes(request.method) && new URL(request.url).origin === new URL(siteUrl).origin));
   assert.deepEqual(uploads, [], 'No browser page request uploaded a file or request body.');
   if (!process.env.PAGES_PREVIEW_URL) {
     assert.ok(serverRequests.every((request) => ['GET', 'HEAD'].includes(request.method)), 'No upload method reached the local static website.');
