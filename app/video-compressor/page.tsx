@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { VideoCompressor } from '@/components/video-compressor';
 
 export const metadata: Metadata = {
-  title: 'Free Video Compressor â€” Compress Videos in Your Browser',
+  title: 'Free Video Compressor - Compress Videos in Your Browser',
   description: 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.',
   alternates: { canonical: '/video-compressor' },
 };
@@ -11,7 +11,7 @@ export default function VideoCompressorPage() {
   return (
     <div className="page-content tool-page">
       <header className="tool-intro">
-        <p className="eyebrow">Tool 03 Â· Runs on your device</p>
+        <p className="eyebrow">Tool 03 · Runs on your device</p>
         <h1>Video compressor</h1>
         <p>Re-encode a video in this browser tab with FFmpeg WebAssembly. Your selected video is processed locally and is never sent to our server.</p>
       </header>

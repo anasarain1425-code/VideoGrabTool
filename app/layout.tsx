@@ -9,6 +9,19 @@ export const metadata: Metadata = {
   ...jsonMetadata,
   metadataBase: new URL(jsonMetadata.metadataBase),
   alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://videograbtool.com',
+    siteName: 'VideoGrabTool',
+    title: 'Free Online Video Tools | VideoGrabTool',
+    description: 'Free browser-based video tools. Calculate bitrate and size, make thumbnails, or compress video locally on your device.',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Free Online Video Tools | VideoGrabTool',
+    description: 'Free browser-based video tools. Calculate bitrate and size, make thumbnails, or compress video locally on your device.',
+  },
 };
 
 export default function RootLayout({
