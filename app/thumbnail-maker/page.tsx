@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { ThumbnailMaker } from '@/components/thumbnail-maker';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Video Thumbnail Maker & Resizer',
   description: 'Capture a frame from a local video, crop or fit it to common thumbnail dimensions, and download a JPEG or PNG. Processing stays in your browser.',
-  alternates: { canonical: '/thumbnail-maker' },
-};
+  path: '/thumbnail-maker',
+});
 
 export default function ThumbnailMakerPage() {
   return (

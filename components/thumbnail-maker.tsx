@@ -199,7 +199,7 @@ export function ThumbnailMaker() {
         <label className="file-picker">
           <span className="file-icon" aria-hidden="true">↑</span>
           <span><strong>Select a video file</strong><small>Decoded in this tab; nothing is uploaded.</small></span>
-          <input type="file" accept="video/*" onChange={(event) => handleVideoFile(event.currentTarget.files?.[0])} aria-describedby="thumbnail-status thumbnail-error" />
+          <input type="file" accept="video/*" onChange={(event) => { const input = event.currentTarget; handleVideoFile(input.files?.[0]); input.value = ''; }} aria-describedby="thumbnail-status thumbnail-error" />
         </label>
         {videoUrl && (
           <div className="video-preview-wrap">

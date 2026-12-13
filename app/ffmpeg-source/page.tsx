@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'FFmpeg WebAssembly Source Information',
   description: 'Version, integrity and upstream source-provenance information for the FFmpeg WebAssembly engine used by VideoGrabTool.',
-  alternates: { canonical: '/ffmpeg-source' },
-};
+  path: '/ffmpeg-source',
+});
 
 export default function FFmpegSourcePage() {
   return (
@@ -34,7 +36,7 @@ export default function FFmpegSourcePage() {
       </section>
       <section className="content-section">
         <h2>License text</h2>
-        <p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" rel="noreferrer">GNU GPL version 2 license text</a>. The core package specifies GPL-2.0-or-later. The JavaScript wrapper and utility package are MIT-licensed separately; see the <a href="/open-source-notices">open-source notices</a>.</p>
+        <p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" rel="noreferrer">GNU GPL version 2 license text</a>. The core package specifies GPL-2.0-or-later. The JavaScript wrapper and utility package are MIT-licensed separately; see the <Link href="/open-source-notices">open-source notices</Link>.</p>
       </section>
     </article>
   );

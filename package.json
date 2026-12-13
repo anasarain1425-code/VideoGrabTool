@@ -12,9 +12,12 @@
     "preview:pages": "wrangler pages dev out",
     "test": "node --import tsx --test lib/video-calculator.test.ts scripts/check-server-boundaries.test.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "test:consent": "node scripts/consent-regression.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "check:metadata": "node scripts/check-metadata.mjs",
+    "check:output": "node scripts/check-static-output.mjs",
     "check:server-boundaries": "node scripts/check-server-boundaries.mjs"
   },
   "dependencies": {

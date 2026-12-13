@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { VideoCompressor } from '@/components/video-compressor';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Free Video Compressor - Compress Videos in Your Browser',
+export const metadata: Metadata = pageMetadata({
+  title: 'Free Video Compressor',
   description: 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.',
-  alternates: { canonical: '/video-compressor' },
-};
+  path: '/video-compressor',
+});
 
 export default function VideoCompressorPage() {
   return (
@@ -32,7 +34,7 @@ export default function VideoCompressorPage() {
         <h4>Does compression upload my video?</h4><p>No. Video bytes are processed in this browser tab; the FFmpeg engine itself is fetched from jsDelivr when needed.</p>
         <h4>Will every compressed file be smaller?</h4><p>No. The result depends on the original encoding and selected quality; compare it with your original before replacing it.</p>
         <h4>Why might compression fail?</h4><p>Unsupported codecs, a blocked CDN request, or insufficient device memory can stop processing. Large videos can be slow and use substantial memory.</p>
-        <div className="inline-links"><a href="/video-calculator">Estimate bitrate and size</a><a href="/thumbnail-maker">Make a thumbnail</a></div>
+        <div className="inline-links"><Link href="/video-calculator">Estimate bitrate and size</Link><Link href="/thumbnail-maker">Make a thumbnail</Link></div>
       </section>
     </div>
   );

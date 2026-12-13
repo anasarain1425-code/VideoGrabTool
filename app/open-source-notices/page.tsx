@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Open-Source Notices',
   description: 'Third-party software notices and license information for VideoGrabTool.',
-  alternates: { canonical: '/open-source-notices' },
-};
+  path: '/open-source-notices',
+});
 
 export default function OpenSourceNoticesPage() {
   return (
@@ -18,7 +19,7 @@ export default function OpenSourceNoticesPage() {
         <p>Package author metadata names Jerome Wu. FFmpeg is developed by the FFmpeg project and its contributors; copyright notices for FFmpeg and any included external libraries belong to their respective holders and must be retained from the corresponding source distribution.</p>
         <p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" rel="noreferrer">Read the full GNU GPL version 2 text</a>. The package allows “or later,” so the applicable license version may be GPL version 2 or a later version under its terms.</p>
         <p>Package and artifact verification: <a href="https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10" rel="noreferrer">versioned npm package metadata</a>; <a href="https://registry.npmjs.org/@ffmpeg/core/-/core-0.12.10.tgz" rel="noreferrer">official npm package archive</a>. The archive’s registry SHA-512 integrity is <code>sha512-dzNplnn2Nxle2c2i2rrDhqcB19q9cglCkWnoMTDN9Q9l3PvdjZWd1HfSPjCNWc/p8Q3CT+Es9fWOR0UhAeYQZA==</code>. This checksum identifies the npm package archive, not a source archive.</p>
-        <p>The WebAssembly core is fetched from jsDelivr at <code>cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd</code>. The site’s MIT-licensed application code and these GPL-licensed runtime files are separate packages; this notice does not decide whether all distribution obligations have been met.</p>
+        <p>The WebAssembly core is fetched from jsDelivr at <code>cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd</code>. The site’s application code and these GPL-licensed runtime files are separate packages; this notice does not decide whether all distribution obligations have been met.</p>
         <p><strong>Source verification status:</strong> the published package metadata does not expose a <code>gitHead</code> or immutable source commit. The public <a href="https://github.com/ffmpegwasm/ffmpeg.wasm-core" rel="noreferrer">FFmpeg WebAssembly core repository</a> is archived, and available upstream build information is not proven to correspond exactly to this npm artifact. We therefore cannot claim that an exact corresponding source archive or full set of build-time external-library notices has been verified.</p>
       </section>
       <section className="content-section">

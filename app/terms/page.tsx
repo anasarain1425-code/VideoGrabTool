@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/terms' },
+export const metadata: Metadata = pageMetadata({
   title: 'Terms of Use',
   description: 'Terms for using the free VideoGrabTool browser utilities.',
-};
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (

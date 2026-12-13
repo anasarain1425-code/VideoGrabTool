@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/contact' },
+export const metadata: Metadata = pageMetadata({
   title: 'Contact',
   description: 'Contact the VideoGrabTool team with feedback, accessibility concerns, or technical issues.',
-};
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (

@@ -79,6 +79,7 @@ export function VideoCompressor() {
     setError('');
     setProgress(0);
     clearOutput();
+    setStatus('Select a video to begin. It stays on this device.');
     if (!nextFile.size) {
       setFile(null);
       setError('This file is empty. Select a video with data.');
@@ -234,7 +235,7 @@ export function VideoCompressor() {
         <label className="file-picker">
           <span className="file-icon" aria-hidden="true">↑</span>
           <span><strong>Select a video file</strong><small>Processed in this tab; nothing is uploaded.</small></span>
-          <input type="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm,.m4v" onChange={(event) => selectFile(event.currentTarget.files?.[0])} aria-describedby="compressor-status compressor-error compressor-large-warning" />
+          <input type="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm,.m4v" disabled={busy} onChange={(event) => { const input = event.currentTarget; selectFile(input.files?.[0]); input.value = ''; }} aria-describedby="compressor-status compressor-error compressor-large-warning" />
         </label>
         {file && <p className="file-name">{file.name} · {formatBytes(file.size)}</p>}
         {largeFile && <p className="form-warning" id="compressor-large-warning" role="note">Large file warning: this video is over 200 MB. The browser may need several times its size in memory. Processing can be very slow or stop on a phone.</p>}

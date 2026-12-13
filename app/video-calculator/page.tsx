@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { VideoCalculator } from '@/components/video-calculator';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Video Size & Bitrate Calculator',
   description: 'Calculate a video’s average bitrate or estimate its file size from a target bitrate. Optional video metadata is read locally in your browser.',
-  alternates: { canonical: '/video-calculator' },
-};
+  path: '/video-calculator',
+});
 
 export default function VideoCalculatorPage() {
   return (

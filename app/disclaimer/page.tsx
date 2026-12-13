@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/disclaimer' },
+export const metadata: Metadata = pageMetadata({
   title: 'Disclaimer',
   description: 'Limitations and appropriate use of VideoGrabTool browser utilities.',
-};
+  path: '/disclaimer',
+});
 
 export default function DisclaimerPage() {
   return (

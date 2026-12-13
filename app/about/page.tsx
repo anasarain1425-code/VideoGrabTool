@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/about' },
-  title: 'About VideoGrabTool',
+export const metadata: Metadata = pageMetadata({
+  title: 'About',
   description: 'Learn how VideoGrabTool provides a calculator, thumbnail maker, and local browser video compressor.',
-};
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (

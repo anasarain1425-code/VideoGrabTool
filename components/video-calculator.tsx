@@ -81,7 +81,7 @@ export function VideoCalculator() {
           <input
             type="file"
             accept="video/*"
-            onChange={(event) => handleVideoFile(event.currentTarget.files?.[0])}
+            onChange={(event) => { const input = event.currentTarget; handleVideoFile(input.files?.[0]); input.value = ''; }}
             aria-describedby="calculator-file-status"
           />
         </label>

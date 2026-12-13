@@ -1,10 +1,11 @@
 ﻿import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/refunds' },
+export const metadata: Metadata = pageMetadata({
   title: 'Payments and Refunds',
   description: 'VideoGrabTool currently offers free browser tools and does not take payments.',
-};
+  path: '/refunds',
+});
 
 export default function RefundsPage() {
   return (
