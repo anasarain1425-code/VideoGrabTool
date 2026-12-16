@@ -347,6 +347,29 @@ try {
   await assertNoNewCollect(tabA, 'if (window.gtag) window.gtag("event", "after-first-visit-reject")', 'First-visit reject');
   console.log('PASS first-visit reject: denial persisted, analytics off, focus moved to main content.');
 
+  // 2b. Stale GA4 cookies are removed when no consent choice is stored.
+  await tabA.evaluate(`localStorage.removeItem('${STORAGE_KEY}')`);
+  await tabA.evaluate(`(() => {
+    document.cookie = '_ga=GA1.1.stale.1; Path=/';
+    document.cookie = '_ga_WM0P1N2480=GS2.1.stale; Path=/';
+    document.cookie = 'vgt_unrelated_pref=keep; Path=/';
+    return document.cookie;
+  })()`);
+  assert.equal(hasAnalyticsCookie((await state(tabA)).cookies), true, 'Stale GA4 cookies were planted before the load.');
+  const staleScripts = tabA.scriptLoads.length;
+  const staleCollects = tabA.collects.length;
+  await tabA.navigate('/');
+  await waitForBanner(tabA);
+  const staleCookies = await state(tabA);
+  assert.equal(staleCookies.stored, null);
+  assert.equal(staleCookies.script, false);
+  assert.equal(staleCookies.disabled, true, 'No stored consent leaves the GA disable flag set.');
+  assert.equal(hasAnalyticsCookie(staleCookies.cookies), false, 'A load with no stored consent deletes stale GA4 cookies.');
+  assert.ok(staleCookies.cookies.some((entry) => entry.startsWith('vgt_unrelated_pref=')), 'Only analytics cookies are removed.');
+  assert.equal(tabA.scriptLoads.length, staleScripts, 'Cleaning stale cookies never requests gtag.js.');
+  assert.equal(tabA.collects.length, staleCollects, 'Cleaning stale cookies never sends an analytics request.');
+  console.log('PASS no-consent cleanup: stale GA4 cookies deleted, unrelated cookies kept, nothing loaded or sent.');
+
   // Reset to undecided so the Accept flow starts from a clean first visit.
   await tabA.evaluate(`localStorage.removeItem('${STORAGE_KEY}')`);
   await tabA.navigate('/');

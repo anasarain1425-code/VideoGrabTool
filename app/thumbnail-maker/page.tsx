@@ -1,16 +1,33 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/json-ld';
 import { ThumbnailMaker } from '@/components/thumbnail-maker';
 import { pageMetadata } from '@/lib/site';
+import { toolPageStructuredData } from '@/lib/structured-data';
+
+const DESCRIPTION = 'Capture a frame from a local video, crop or fit it to common thumbnail dimensions, and download a JPEG or PNG. Processing stays in your browser.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Video Thumbnail Maker & Resizer',
-  description: 'Capture a frame from a local video, crop or fit it to common thumbnail dimensions, and download a JPEG or PNG. Processing stays in your browser.',
+  description: DESCRIPTION,
   path: '/thumbnail-maker',
+});
+
+const structuredData = toolPageStructuredData({
+  name: 'Video Thumbnail Maker & Resizer',
+  path: '/thumbnail-maker',
+  description: DESCRIPTION,
+  browserRequirements: 'Requires JavaScript and a browser that can decode the selected video format.',
+  featureList: [
+    'Capture a still frame from a local video',
+    'Crop or fit a frame to common thumbnail dimensions',
+    'Download the result as a JPEG or PNG',
+  ],
 });
 
 export default function ThumbnailMakerPage() {
   return (
     <div className="page-content tool-page">
+      <JsonLd data={structuredData} />
       <header className="tool-intro">
         <p className="eyebrow">Tool 02 · Free browser editor</p>
         <h1>Video thumbnail maker &amp; resizer</h1>

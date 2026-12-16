@@ -77,16 +77,132 @@ for (const file of files) {
 const headersPath = path.join(outDir, '_headers');
 if (fs.existsSync(headersPath)) {
   const headers = fs.readFileSync(headersPath, 'utf8');
+
+  // Header names are case-insensitive on the wire.
+  function readHeader(name) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`^[\\t ]*${escaped}[\\t ]*:[\\t ]*(.+?)[\\t ]*$`, 'im').exec(headers);
+    return match ? match[1] : null;
+  }
+
+  function parsePolicy(value) {
+    const directives = new Map();
+    for (const part of value.split(';')) {
+      const tokens = part.trim().split(/[\t ]+/).filter(Boolean);
+      if (tokens.length === 0) continue;
+      directives.set(tokens[0].toLowerCase(), tokens.slice(1));
+    }
+    return directives;
+  }
+
   const requiredHeaders = [
     'X-Content-Type-Options',
     'Referrer-Policy',
     'X-Frame-Options',
     'Strict-Transport-Security',
     'Content-Security-Policy',
+    'Content-Security-Policy-Report-Only',
     'Permissions-Policy',
   ];
   for (const header of requiredHeaders) {
     if (!headers.includes(header)) fail(`out/_headers is missing ${header}`);
+  }
+
+  // 3a. The enforcing CSP must stay in place and stay narrow: the broader
+  // resource policy ships as Report-Only until it has been observed live.
+  const enforcingCsp = readHeader('Content-Security-Policy');
+  if (!enforcingCsp) {
+    fail('out/_headers is missing an enforcing Content-Security-Policy value');
+  } else {
+    if (/\bdefault-src\b/i.test(enforcingCsp)) {
+      fail(
+        'Content-Security-Policy must remain the narrow enforcing policy; the resource policy belongs in Content-Security-Policy-Report-Only',
+      );
+    }
+    for (const directive of [
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "form-action 'self'",
+    ]) {
+      if (!enforcingCsp.includes(directive)) {
+        fail(`Content-Security-Policy is missing ${directive}`);
+      }
+    }
+  }
+
+  // 3b. The Report-Only policy must cover Next.js hydration and inline RSC
+  // scripts, consent-gated GA4, Cloudflare Web Analytics, and the jsDelivr
+  // FFmpeg worker/WASM/blob paths used by the three tools.
+  const reportOnly = readHeader('Content-Security-Policy-Report-Only');
+  if (!reportOnly) {
+    fail('out/_headers is missing a Content-Security-Policy-Report-Only value');
+  } else {
+    const policy = parsePolicy(reportOnly);
+    for (const directive of [
+      'default-src',
+      'script-src',
+      'style-src',
+      'img-src',
+      'font-src',
+      'connect-src',
+      'media-src',
+      'worker-src',
+      'frame-ancestors',
+      'object-src',
+      'base-uri',
+      'form-action',
+    ]) {
+      if (!policy.has(directive)) {
+        fail(`Content-Security-Policy-Report-Only is missing ${directive}`);
+      }
+    }
+
+    const expectedSources = {
+      'default-src': ["'self'"],
+      'script-src': [
+        "'self'",
+        "'unsafe-inline'",
+        "'wasm-unsafe-eval'",
+        'blob:',
+        'https://www.googletagmanager.com',
+        'https://static.cloudflareinsights.com',
+      ],
+      'style-src': ["'self'", "'unsafe-inline'"],
+      'img-src': ["'self'", 'data:', 'blob:'],
+      'connect-src': [
+        "'self'",
+        'blob:',
+        'https://www.google-analytics.com',
+        'https://*.google-analytics.com',
+        'https://cloudflareinsights.com',
+        'https://cdn.jsdelivr.net',
+      ],
+      'media-src': ["'self'", 'blob:'],
+      'worker-src': ["'self'", 'blob:'],
+      'frame-ancestors': ["'none'"],
+      'object-src': ["'none'"],
+      'base-uri': ["'self'"],
+      'form-action': ["'self'"],
+    };
+    for (const [directive, sources] of Object.entries(expectedSources)) {
+      const actual = policy.get(directive);
+      if (!actual) continue; // Missing directives were reported above.
+      for (const source of sources) {
+        if (!actual.includes(source)) {
+          fail(`Content-Security-Policy-Report-Only ${directive} is missing ${source}`);
+        }
+      }
+    }
+  }
+
+  // 3c. The source policy and the exported copy must not drift.
+  const sourceHeadersPath = path.resolve('public', '_headers');
+  if (fs.existsSync(sourceHeadersPath)) {
+    const normalize = (value) => value.replace(/\r\n/g, '\n');
+    if (normalize(fs.readFileSync(sourceHeadersPath, 'utf8')) !== normalize(headers)) {
+      fail('out/_headers does not match public/_headers; rebuild the static export');
+    }
   }
 }
 

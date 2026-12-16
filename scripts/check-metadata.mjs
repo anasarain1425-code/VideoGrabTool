@@ -197,6 +197,99 @@ for (const notFoundFile of ['404.html', '_not-found.html']) {
   check(`out/${notFoundFile} canonical`, tag(html, /<link rel="canonical" href="(.*?)"/), null)
 }
 
+// Structured data on the three tool pages must parse and stay truthful.
+const toolStructuredData = [
+  {
+    file: 'video-calculator.html',
+    route: '/video-calculator',
+    name: 'Video Size & Bitrate Calculator',
+    description: 'Calculate a video\u2019s average bitrate or estimate its file size from a target bitrate. Optional video metadata is read locally in your browser.',
+  },
+  {
+    file: 'thumbnail-maker.html',
+    route: '/thumbnail-maker',
+    name: 'Video Thumbnail Maker & Resizer',
+    description: 'Capture a frame from a local video, crop or fit it to common thumbnail dimensions, and download a JPEG or PNG. Processing stays in your browser.',
+  },
+  {
+    file: 'video-compressor.html',
+    route: '/video-compressor',
+    name: 'Free Video Compressor',
+    description: 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.',
+  },
+]
+
+function jsonLdBlocks(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1])
+}
+
+for (const page of toolStructuredData) {
+  const file = path.join(outDir, page.file)
+  if (!fs.existsSync(file)) {
+    failures++
+    console.error(`FAIL missing output file: out/${page.file}`)
+    continue
+  }
+
+  const html = fs.readFileSync(file, 'utf8')
+  const blocks = jsonLdBlocks(html)
+  check(`out/${page.file} JSON-LD block count`, blocks.length, 1)
+  if (blocks.length !== 1) continue
+
+  let data
+  try {
+    data = JSON.parse(blocks[0])
+  } catch (error) {
+    failures++
+    console.error(`FAIL out/${page.file} JSON-LD is not valid JSON: ${error.message}`)
+    continue
+  }
+
+  const canonical = canonicalFor(page.route)
+  check(`out/${page.file} JSON-LD @context`, data['@context'], 'https://schema.org')
+  const graph = Array.isArray(data['@graph']) ? data['@graph'] : []
+  const application = graph.find((node) => node?.['@type'] === 'SoftwareApplication')
+  const breadcrumb = graph.find((node) => node?.['@type'] === 'BreadcrumbList')
+
+  if (!application) {
+    failures++
+    console.error(`FAIL out/${page.file} JSON-LD is missing SoftwareApplication`)
+  } else {
+    check(`out/${page.file} JSON-LD name`, application.name, page.name)
+    check(`out/${page.file} JSON-LD url`, application.url, canonical)
+    check(`out/${page.file} JSON-LD description`, application.description, page.description)
+    check(`out/${page.file} JSON-LD applicationCategory`, application.applicationCategory, 'MultimediaApplication')
+    check(`out/${page.file} JSON-LD isAccessibleForFree`, application.isAccessibleForFree, true)
+    check(`out/${page.file} JSON-LD operatingSystem`, application.operatingSystem, 'Any modern web browser')
+    check(`out/${page.file} JSON-LD browserRequirements`, typeof application.browserRequirements, 'string')
+    check(`out/${page.file} JSON-LD isPartOf.url`, application.isPartOf?.url, SITE_URL)
+    check(`out/${page.file} JSON-LD offers.price`, application.offers?.price, '0')
+    check(`out/${page.file} JSON-LD offers.priceCurrency`, application.offers?.priceCurrency, 'USD')
+
+    if (application.aggregateRating || application.review) {
+      failures++
+      console.error(`FAIL out/${page.file} JSON-LD must not invent ratings or reviews`)
+    }
+    if (!Array.isArray(application.featureList) || application.featureList.length === 0) {
+      failures++
+      console.error(`FAIL out/${page.file} JSON-LD featureList must be a non-empty array`)
+    }
+  }
+
+  if (!breadcrumb) {
+    failures++
+    console.error(`FAIL out/${page.file} JSON-LD is missing BreadcrumbList`)
+  } else {
+    const items = Array.isArray(breadcrumb.itemListElement) ? breadcrumb.itemListElement : []
+    check(`out/${page.file} breadcrumb item count`, items.length, 2)
+    check(`out/${page.file} breadcrumb position 1`, items[0]?.position, 1)
+    check(`out/${page.file} breadcrumb position 2`, items[1]?.position, 2)
+    check(`out/${page.file} breadcrumb first item`, items[0]?.item, SITE_URL)
+    check(`out/${page.file} breadcrumb last item`, items[1]?.item, canonical)
+    check(`out/${page.file} breadcrumb last name`, items[1]?.name, page.name)
+  }
+}
+
 // Sitemap routes.
 const sitemap = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8')
 const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])

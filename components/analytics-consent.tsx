@@ -164,6 +164,15 @@ export function AnalyticsConsent() {
       loadedOnMount.current = true;
       loadAnalytics();
     }
+
+    // Without a stored grant, analytics stays denied. Harden the page against a
+    // tag restored from another document state and remove GA4 cookies left over
+    // from an earlier grant. `loadAnalytics()` clears the flag on a later accept.
+    if (stored !== 'granted') {
+      analyticsRuntime()[GA_DISABLE_KEY] = true;
+      document.getElementById(GA_SCRIPT_ID)?.remove();
+      removeAnalyticsCookies();
+    }
   }, []);
 
   useEffect(() => {

@@ -1,16 +1,34 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/json-ld';
 import { VideoCalculator } from '@/components/video-calculator';
 import { pageMetadata } from '@/lib/site';
+import { toolPageStructuredData } from '@/lib/structured-data';
+
+const DESCRIPTION = 'Calculate a video’s average bitrate or estimate its file size from a target bitrate. Optional video metadata is read locally in your browser.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Video Size & Bitrate Calculator',
-  description: 'Calculate a video’s average bitrate or estimate its file size from a target bitrate. Optional video metadata is read locally in your browser.',
+  description: DESCRIPTION,
   path: '/video-calculator',
+});
+
+const structuredData = toolPageStructuredData({
+  name: 'Video Size & Bitrate Calculator',
+  path: '/video-calculator',
+  description: DESCRIPTION,
+  browserRequirements: 'Requires JavaScript. Optional video metadata is read locally in the browser.',
+  featureList: [
+    'Calculate average bitrate from file size and duration',
+    'Estimate the bitrate needed for a target file size',
+    'Estimate file size at a target bitrate',
+    'Read duration and size from an optional local video',
+  ],
 });
 
 export default function VideoCalculatorPage() {
   return (
     <div className="page-content tool-page">
+      <JsonLd data={structuredData} />
       <header className="tool-intro">
         <p className="eyebrow">Tool 01 · Free calculator</p>
         <h1>Video size &amp; bitrate calculator</h1>

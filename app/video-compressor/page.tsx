@@ -1,17 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { JsonLd } from '@/components/json-ld';
 import { VideoCompressor } from '@/components/video-compressor';
 import { pageMetadata } from '@/lib/site';
+import { toolPageStructuredData } from '@/lib/structured-data';
+
+const DESCRIPTION = 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Free Video Compressor',
-  description: 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.',
+  description: DESCRIPTION,
   path: '/video-compressor',
+});
+
+const structuredData = toolPageStructuredData({
+  name: 'Free Video Compressor',
+  path: '/video-compressor',
+  description: DESCRIPTION,
+  browserRequirements: 'Requires JavaScript, WebAssembly, and an internet connection to download the FFmpeg engine from jsDelivr.',
+  featureList: [
+    'Compress video locally with FFmpeg WebAssembly',
+    'Choose low, medium, or high quality presets',
+    'Download the re-encoded MP4 result',
+  ],
 });
 
 export default function VideoCompressorPage() {
   return (
     <div className="page-content tool-page">
+      <JsonLd data={structuredData} />
       <header className="tool-intro">
         <p className="eyebrow">Tool 03 · Runs on your device</p>
         <h1>Video compressor</h1>
