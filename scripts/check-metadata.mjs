@@ -185,7 +185,9 @@ for (const notFoundFile of ['404.html', '_not-found.html']) {
   const file = path.join(outDir, notFoundFile)
   if (!fs.existsSync(file)) continue
   const html = fs.readFileSync(file, 'utf8')
-  const robots = tag(html, /<meta name="robots" content="(.*?)"/)
+  const robotsMetas = [...html.matchAll(/<meta name="robots" content="(.*?)"/g)].map((match) => decode(match[1]).trim())
+  check(`out/${notFoundFile} robots meta count`, robotsMetas.length, 1)
+  const robots = robotsMetas[0] ?? null
   if (!robots || !robots.includes('noindex')) {
     failures++
     console.error(`FAIL out/${notFoundFile} robots must contain noindex (actual: ${JSON.stringify(robots)})`)

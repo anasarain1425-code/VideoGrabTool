@@ -147,6 +147,18 @@ async function waitForDownload(name, timeout = 30_000) {
   throw new Error(`Timed out waiting for download ${name}.`);
 }
 
+async function fillCalculator(values) {
+  return evaluate(`(() => {
+    const values = ${JSON.stringify(values)};
+    const inputs = [...document.querySelectorAll('input[type=number]')];
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    for (const [input, value] of inputs.map((input, index) => [input, values[index]])) {
+      setter.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return [...document.querySelectorAll('.result-card strong')].map((node) => node.textContent.trim());
+  })()`);
+}
+
 try {
   const versionUrl = `http://127.0.0.1:${debugPort}/json/version`;
   let version;
@@ -221,18 +233,28 @@ try {
   await attachFile('input[type="file"]', samplePath);
   const calculatorMetadata = await waitFor('document.querySelector("#calculator-file-status")?.textContent?.includes("Read")', 'calculator video metadata');
   assert.ok(calculatorMetadata);
-  const calculatorNumbers = await evaluate(`(() => {
-    const inputs = [...document.querySelectorAll('input[type=number]')];
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-    for (const [input, value] of inputs.map((input, index) => [input, ['120', '250', '100', '5'][index]])) {
-      setter.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    return [...document.querySelectorAll('.result-card strong')].map((node) => node.textContent.trim());
-  })()`);
+  const calculatorNumbers = await fillCalculator(['120', '250', '100', '5']);
   assert.ok(calculatorNumbers[0].includes('16.67'), `Calculator expected 16.67 Mbps, received ${calculatorNumbers[0]}`);
   assert.ok(calculatorNumbers[1].includes('6.67'), `Calculator expected 6.67 Mbps, received ${calculatorNumbers[1]}`);
   assert.ok(calculatorNumbers[2].includes('75'), `Calculator expected 75 MB, received ${calculatorNumbers[2]}`);
   console.log('PASS calculator: actual video metadata plus three displayed result calculations.');
+
+  await attachFile('input[type="file"]', textPath);
+  await waitFor('document.querySelector("#calculator-file-status")?.textContent?.includes("Choose a video file")', 'calculator non-video error');
+  const calculatorFileError = await evaluate('document.querySelector("#calculator-file-status")?.textContent ?? ""');
+  assert.match(calculatorFileError, /Choose a video file/i);
+  const calculatorAfterInvalid = await evaluate(`(() => ({
+    fileName: document.querySelector('.file-name')?.textContent ?? null,
+    inputs: [...document.querySelectorAll('input[type=number]')].map((input) => input.value),
+    results: [...document.querySelectorAll('.result-card strong')].map((node) => node.textContent.trim()),
+  }))()`);
+  assert.equal(calculatorAfterInvalid.fileName, null, 'Calculator must clear the previous filename after an invalid selection.');
+  assert.deepEqual(calculatorAfterInvalid.inputs.slice(0, 2), ['', ''], 'Calculator must clear previous file-derived duration and size.');
+  assert.deepEqual(calculatorAfterInvalid.inputs.slice(2), ['100', '5'], 'Manual target inputs should remain available.');
+  assert.ok(calculatorAfterInvalid.results.every((result) => result.includes('Enter valid values')), `Calculator must invalidate stale results: ${JSON.stringify(calculatorAfterInvalid.results)}`);
+  const manualAfterInvalid = await fillCalculator(['120', '250', '100', '5']);
+  assert.ok(manualAfterInvalid[0].includes('16.67') && manualAfterInvalid[1].includes('6.67') && manualAfterInvalid[2].includes('75'), `Manual calculator should still work after an invalid selection: ${JSON.stringify(manualAfterInvalid)}`);
+  console.log('PASS calculator error handling: invalid file clears previous filename, file-derived inputs and stale results; manual calculation still works.');
 
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await navigate('/thumbnail-maker');
@@ -311,8 +333,17 @@ try {
   await attachFile('input[type="file"]', brokenVideoPath);
   const thumbnailDecodeError = await waitFor('document.querySelector("#thumbnail-error")?.textContent?.includes("could not decode")', 'thumbnail browser decode error');
   assert.ok(thumbnailDecodeError);
-  assert.equal(await evaluate('document.querySelector("button.primary-button").disabled'), true);
-  console.log('PASS thumbnail error handling: corrupt video decode error is shown and export is disabled.');
+  const thumbnailErrorState = await evaluate(`(() => ({
+    buttonDisabled: document.querySelector('button.primary-button').disabled,
+    previewMounted: !!document.querySelector('.video-preview-wrap'),
+    fileName: document.querySelector('.file-name')?.textContent ?? null,
+    status: document.querySelector('#thumbnail-status')?.textContent ?? '',
+  }))()`);
+  assert.equal(thumbnailErrorState.buttonDisabled, true);
+  assert.equal(thumbnailErrorState.previewMounted, false, 'Corrupt video preview and reading-duration label must be cleared.');
+  assert.equal(thumbnailErrorState.fileName, null, 'Corrupt video must not leave a lingering filename label.');
+  assert.equal(thumbnailErrorState.status, '');
+  console.log('PASS thumbnail error handling: corrupt video decode error is shown, broken preview/label cleared and export is disabled.');
 
   await navigate('/video-compressor');
   await attachFile('input[type="file"]', brokenVideoPath);

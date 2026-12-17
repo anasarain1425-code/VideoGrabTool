@@ -26,26 +26,37 @@ export function VideoCalculator() {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
   }, []);
 
+  function clearFileState() {
+    if (objectUrl.current) {
+      URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = null;
+    }
+    setFileName('');
+    setDuration('');
+    setFileSize('');
+  }
+
   function handleVideoFile(file?: File) {
     if (!file) return;
+    // Clear the previous file's details and derived inputs before validating,
+    // so a rejected selection can never show stale information or results.
+    // Target size and target bitrate remain as manual planning inputs.
+    clearFileState();
     if (file.type && !file.type.startsWith('video/')) {
       setFileStatus('Choose a video file supported by your browser.');
       return;
     }
 
-    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
     const url = URL.createObjectURL(file);
     objectUrl.current = url;
     setFileName(file.name);
     setFileSize((file.size / 1_000_000).toString());
-    // Clear any duration from a previous file so an unreadable file never
-    // pairs its own size with the old duration.
-    setDuration('');
     setFileStatus('Reading duration locally…');
 
     const video = document.createElement('video');
     video.preload = 'metadata';
     video.onloadedmetadata = () => {
+      if (objectUrl.current !== url) return;
       if (Number.isFinite(video.duration) && video.duration > 0) {
         setDuration(video.duration.toFixed(2));
         setFileStatus(`Read ${formatDuration(video.duration)} of video metadata on this device.`);
@@ -53,12 +64,13 @@ export function VideoCalculator() {
         setFileStatus('Duration is not available. Enter it manually below.');
       }
       URL.revokeObjectURL(url);
-      if (objectUrl.current === url) objectUrl.current = null;
+      objectUrl.current = null;
     };
     video.onerror = () => {
+      if (objectUrl.current !== url) return;
       setFileStatus('Your browser could not read this video’s duration. Enter it manually below.');
       URL.revokeObjectURL(url);
-      if (objectUrl.current === url) objectUrl.current = null;
+      objectUrl.current = null;
     };
     video.src = url;
   }

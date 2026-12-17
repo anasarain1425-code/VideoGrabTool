@@ -74,7 +74,14 @@ export function ThumbnailMaker() {
   }
 
   function handleVideoError() {
+    if (sourceUrl.current) {
+      URL.revokeObjectURL(sourceUrl.current);
+      sourceUrl.current = null;
+    }
+    setVideoUrl('');
+    setSourceName('');
     setDuration(0);
+    setTime('0');
     setError('Your browser could not decode this video. Try an MP4, WebM, or MOV file with a supported codec.');
     setStatus('');
   }
