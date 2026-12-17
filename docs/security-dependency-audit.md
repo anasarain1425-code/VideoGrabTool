@@ -47,3 +47,7 @@ Baseline: saved `package.json` and `pnpm-lock.yaml` before remediation; `pnpm au
 | GHSA-rhh4-g77r-r9qj | `next` | 16.2.6 | moderate | Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments | >=16.4.5 |
 
 The Next.js 16.2.6 findings (including all five criticals) were resolved by upgrading to Next.js 16.5.1. PostCSS was upgraded to 8.5.34. Nano ID, Sharp, Zod, Browserslist, Baseline Browser Mapping, Babel core and source-map-js advisories were resolved by updates to compatible dependencies, removal of the unused direct Zod declaration, and narrow pnpm overrides where needed. Final verification: `pnpm audit --prod` returned exit code 0 and all severity counts were zero.
+
+## Addendum (2026-12-17)
+
+A later `pnpm audit --prod` run reported one moderate advisory: GHSA-rfgr-cjwv-66j6 (node-semver regular expression denial of service in range parsing) on `semver` 6.3.1, reached through `next > styled-jsx > @babel/core > semver`. The vulnerable range is `>=6.0.0 <6.3.2`. A narrow pnpm override, `"semver@<6.3.2": "6.3.2"`, updates only that vulnerable range and leaves the existing `semver@7.8.6` resolution unchanged. After reinstalling, `pnpm audit --prod` reports no known vulnerabilities.

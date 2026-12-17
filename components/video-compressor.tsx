@@ -50,7 +50,9 @@ export function VideoCompressor() {
   const loadControllerRef = useRef<AbortController | null>(null);
   const ffmpegLogRef = useRef<string[]>([]);
   const outputUrlRef = useRef<string | null>(null);
-  const runningRef = useRef(false);
+  // Incremented whenever a run starts, is stopped, or the page unloads, so a
+  // superseded async run can never reset the state of a newer one.
+  const runIdRef = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<Quality>('medium');
   const [progress, setProgress] = useState(0);
@@ -62,6 +64,8 @@ export function VideoCompressor() {
   const [outputName, setOutputName] = useState('compressed-video.mp4');
 
   useEffect(() => () => {
+    runIdRef.current += 1;
+    loadControllerRef.current?.abort();
     if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
     if (ffmpegRef.current) ffmpegRef.current.terminate();
   }, []);
@@ -99,11 +103,11 @@ export function VideoCompressor() {
     setStatus(`Ready: ${nextFile.name} (${formatBytes(nextFile.size)}). This file is not uploaded.`);
   }
 
-  async function loadEngine() {
+  async function loadEngine(runId: number) {
     if (ffmpegRef.current?.loaded) return ffmpegRef.current;
     setStatus('Loading the FFmpeg WebAssembly engine from jsDelivr. This may take a while the first time…');
     const { FFmpeg: FFmpegEngine } = await import('@ffmpeg/ffmpeg');
-    if (!runningRef.current) throw new Error('Compression was stopped.');
+    if (runIdRef.current !== runId) throw new Error('Compression was stopped.');
     const ffmpeg = new FFmpegEngine();
     ffmpegLogRef.current = [];
     const controller = new AbortController();
@@ -127,10 +131,10 @@ export function VideoCompressor() {
         fetchCoreAsset('ffmpeg-core.js', 'text/javascript'),
         fetchCoreAsset('ffmpeg-core.wasm', 'application/wasm'),
       ]);
-      if (!runningRef.current) throw new Error('Compression was stopped.');
+      if (runIdRef.current !== runId) throw new Error('Compression was stopped.');
       ffmpegRef.current = ffmpeg;
       await ffmpeg.load({ coreURL, wasmURL });
-      if (!runningRef.current) throw new Error('Compression was stopped.');
+      if (runIdRef.current !== runId) throw new Error('Compression was stopped.');
       URL.revokeObjectURL(coreURL);
       URL.revokeObjectURL(wasmURL);
       loadControllerRef.current = null;
@@ -140,28 +144,30 @@ export function VideoCompressor() {
       if (wasmURL) URL.revokeObjectURL(wasmURL);
       ffmpeg.terminate();
       if (ffmpegRef.current === ffmpeg) ffmpegRef.current = null;
-      loadControllerRef.current = null;
+      if (loadControllerRef.current === controller) loadControllerRef.current = null;
       throw cause;
     }
   }
 
   async function compress() {
     if (!file || busy) return;
+    const runId = runIdRef.current + 1;
+    runIdRef.current = runId;
+    const isCurrentRun = () => runIdRef.current === runId;
     setBusy(true);
-    runningRef.current = true;
     setError('');
     clearOutput();
     setProgress(0);
     let inputName = '';
     let resultName = '';
     try {
-      const ffmpeg = await loadEngine();
-      if (!runningRef.current) return;
+      const ffmpeg = await loadEngine(runId);
+      if (!isCurrentRun()) return;
       setStatus('Preparing the video in local browser memory…');
       inputName = `input.${safeExtension(file)}`;
       resultName = 'videograbtool-compressed.mp4';
       await ffmpeg.writeFile(inputName, await fetchFile(file));
-      if (!runningRef.current) return;
+      if (!isCurrentRun()) return;
       ffmpegLogRef.current = [];
       await ffmpeg.exec(['-hide_banner', '-i', inputName]);
       const probeOutput = ffmpegLogRef.current.join('\n');
@@ -185,7 +191,7 @@ export function VideoCompressor() {
         const diagnostics = ffmpegLogRef.current.slice(-8).join('\n');
         throw new Error(`FFmpeg stopped with exit code ${exitCode}.${diagnostics ? ` ${diagnostics}` : ''}`);
       }
-      if (!runningRef.current) return;
+      if (!isCurrentRun()) return;
       const data = await ffmpeg.readFile(resultName);
       if (typeof data === 'string' || data.byteLength === 0) throw new Error('FFmpeg returned an empty output file.');
       const blob = new Blob([data], { type: 'video/mp4' });
@@ -198,23 +204,23 @@ export function VideoCompressor() {
       const change = Math.round((1 - blob.size / file.size) * 100);
       setStatus(`Compression complete. Output is ${formatBytes(blob.size)} (${change >= 0 ? `${change}% smaller` : `${Math.abs(change)}% larger`}).`);
     } catch (cause) {
-      if (runningRef.current) {
+      // A superseded run was already reported as stopped by cancel().
+      if (isCurrentRun()) {
         setError(compressionErrorMessage(cause));
         setStatus('');
-      } else {
-        setStatus('Compression stopped. The original file is unchanged.');
       }
     } finally {
-      const ffmpeg = ffmpegRef.current;
-      if (ffmpeg && inputName) await ffmpeg.deleteFile(inputName).catch(() => undefined);
-      if (ffmpeg && resultName) await ffmpeg.deleteFile(resultName).catch(() => undefined);
-      runningRef.current = false;
-      setBusy(false);
+      if (isCurrentRun()) {
+        const ffmpeg = ffmpegRef.current;
+        if (ffmpeg && inputName) await ffmpeg.deleteFile(inputName).catch(() => undefined);
+        if (ffmpeg && resultName) await ffmpeg.deleteFile(resultName).catch(() => undefined);
+        setBusy(false);
+      }
     }
   }
 
   function cancel() {
-    runningRef.current = false;
+    runIdRef.current += 1;
     loadControllerRef.current?.abort();
     loadControllerRef.current = null;
     ffmpegRef.current?.terminate();
@@ -235,10 +241,10 @@ export function VideoCompressor() {
         <label className="file-picker">
           <span className="file-icon" aria-hidden="true">↑</span>
           <span><strong>Select a video file</strong><small>Processed in this tab; nothing is uploaded.</small></span>
-          <input type="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm,.m4v" disabled={busy} onChange={(event) => { const input = event.currentTarget; selectFile(input.files?.[0]); input.value = ''; }} aria-describedby="compressor-status compressor-error compressor-large-warning" />
+          <input type="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm,.m4v" disabled={busy} onChange={(event) => { const input = event.currentTarget; selectFile(input.files?.[0]); input.value = ''; }} aria-describedby={['compressor-status', largeFile && 'compressor-large-warning', error && 'compressor-error'].filter(Boolean).join(' ')} />
         </label>
         {file && <p className="file-name">{file.name} · {formatBytes(file.size)}</p>}
-        {largeFile && <p className="form-warning" id="compressor-large-warning" role="note">Large file warning: this video is over 200 MB. The browser may need several times its size in memory. Processing can be very slow or stop on a phone.</p>}
+        {largeFile && <p className="form-warning" id="compressor-large-warning" role="note">Large file warning: this video is 200 MB or larger. The browser may need several times its size in memory. Processing can be very slow or stop on a phone.</p>}
         <p className="form-status" id="compressor-status" role="status" aria-live="polite">{status}</p>
         {error && <p className="form-error" id="compressor-error" role="alert">{error}</p>}
       </section>

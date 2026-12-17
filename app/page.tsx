@@ -75,6 +75,26 @@ export default function HomePage() {
         <div><p className="eyebrow">Simple and local</p><h2 id="how-heading">Use a tool in three steps</h2></div>
         <ol className="steps-list"><li><span>1</span><div><strong>Open a tool</strong><p>Choose the calculator, thumbnail maker, or compressor. No sign-up is needed.</p></div></li><li><span>2</span><div><strong>Select a video if you want</strong><p>The file is read from your device by your browser; it is not sent to our server.</p></div></li><li><span>3</span><div><strong>Get your result</strong><p>View your calculation, save a thumbnail, or download the locally compressed video.</p></div></li></ol>
       </section>
+
+      <section className="content-section" aria-labelledby="local-heading">
+        <p className="eyebrow">How it works</p>
+        <h2 id="local-heading">What “runs in your browser” means</h2>
+        <p>VideoGrabTool does not upload your videos to a server. Each tool uses features already built into your browser. The calculator reads a file’s size and duration, the thumbnail maker decodes a frame and draws it to a canvas, and the compressor runs an FFmpeg WebAssembly build inside the tab. There is no account, upload queue, or file history.</p>
+        <p>The compressor is the only tool that needs an internet connection while it works. When you start a compression, the browser downloads the FFmpeg engine files from jsDelivr. Those files are code for the encoder, not a copy of your video. Your selected video is read from local memory and written to a temporary in-browser file system that disappears when you leave the page.</p>
+        <p>Because the work happens on your own device, speed and capacity depend on your browser and hardware rather than on a server queue. A modern laptop usually handles short clips comfortably; phones and older computers may need smaller files.</p>
+      </section>
+
+      <section className="content-section" aria-labelledby="home-faq">
+        <h2 id="home-faq">Questions before you start</h2>
+        <h3>Are the tools free to use?</h3>
+        <p>Yes. All three tools are free and work without an account, subscription, or software installation. The site does not take payments.</p>
+        <h3>Which tool should I use?</h3>
+        <p>Use the <Link href="/video-calculator">calculator</Link> to plan an export size or check a file’s average bitrate, the <Link href="/thumbnail-maker">thumbnail maker</Link> to save a still frame as an image, and the <Link href="/video-compressor">compressor</Link> to re-encode a clip as an MP4.</p>
+        <h3>Do my videos leave my device?</h3>
+        <p>No. The calculator, thumbnail maker, and compressor process selected videos locally in your browser and do not upload them. The compressor downloads FFmpeg engine files from jsDelivr, but your video is not sent to that CDN or to this site.</p>
+        <h3>Which browsers are supported?</h3>
+        <p>The site is built for current desktop and mobile browsers, including Chrome, Edge, and Firefox. The calculator and thumbnail maker rely on the browser’s own video decoder, so some codecs and containers may not open on every device. The compressor also requires WebAssembly support.</p>
+      </section>
       </div>
     </>
   );

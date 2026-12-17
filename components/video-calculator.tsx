@@ -38,6 +38,9 @@ export function VideoCalculator() {
     objectUrl.current = url;
     setFileName(file.name);
     setFileSize((file.size / 1_000_000).toString());
+    // Clear any duration from a previous file so an unreadable file never
+    // pairs its own size with the old duration.
+    setDuration('');
     setFileStatus('Reading duration locally…');
 
     const video = document.createElement('video');
