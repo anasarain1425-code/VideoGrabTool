@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { GUIDES } from '@/lib/guides'
 import { SITE_URL } from '@/lib/site'
 
 export const dynamic = 'force-static'
@@ -15,6 +16,8 @@ const publicPages = [
   '/video-calculator',
   '/thumbnail-maker',
   '/video-compressor',
+  '/guides',
+  ...GUIDES.map((guide) => guide.path),
   '/open-source-notices',
   '/ffmpeg-source',
 ]

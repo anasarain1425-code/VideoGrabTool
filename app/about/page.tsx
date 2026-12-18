@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GUIDES } from '@/lib/guides';
 import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
-  description: 'Learn how VideoGrabTool provides a calculator, thumbnail maker, and local browser video compressor.',
+  description: 'Learn how VideoGrabTool provides browser-based video utilities: a calculator, thumbnail maker, and local compressor. Not a video downloader.',
   path: '/about',
 });
 
@@ -14,6 +15,7 @@ export default function AboutPage() {
       <p className="eyebrow">About us</p>
       <h1>Helpful video tools, built to run locally</h1>
       <p className="lead-copy">VideoGrabTool is a small set of free browser tools for everyday video tasks: estimating bitrate and file size, saving a thumbnail frame, and compressing a clip.</p>
+      <p className="guide-callout"><strong>VideoGrabTool is not a video downloader.</strong> It provides browser-based video utilities that work only with video files you choose from your own device. It does not fetch or save videos from YouTube, social platforms, or other websites.</p>
       <section className="content-section">
         <h2>What the tools do</h2>
         <p>The <Link href="/video-calculator">video size and bitrate calculator</Link> estimates average total bitrate from file size and duration. It can also estimate the bitrate needed for a target file size or the size produced by a target bitrate. The optional file picker reads only the size and duration of a local video so you do not have to type them by hand.</p>
@@ -28,6 +30,15 @@ export default function AboutPage() {
       <section className="content-section">
         <h2>Who it is for</h2>
         <p>These tools are meant for quick, practical jobs: checking how large an export will be, grabbing a clean still image for a video listing, or shrinking a short clip before sending it. They are not a replacement for a full video editor, and the compressor does not promise that every re-encode will be smaller. The <Link href="/disclaimer">disclaimer</Link> explains the main limits.</p>
+      </section>
+      <section className="content-section">
+        <h2>Guides</h2>
+        <p>For practical explanations of the numbers and formats behind these tools, browse the <Link href="/guides">guides</Link>:</p>
+        <ul>
+          {GUIDES.map((guide) => (
+            <li key={guide.path}><Link href={guide.path}>{guide.navLabel}</Link> — {guide.description}</li>
+          ))}
+        </ul>
       </section>
       <section className="content-section">
         <h2>Simple, free access</h2>

@@ -18,6 +18,7 @@ export function SiteHeader() {
         {toolLinks.map((tool) => (
           <Link key={tool.href} href={tool.href}>{tool.label}</Link>
         ))}
+        <Link href="/guides">Guides</Link>
         <Link href="/about">About</Link>
       </nav>
     </header>
@@ -29,6 +30,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <p>Free video utilities that run in your browser. Your files stay on your device.</p>
       <nav aria-label="Footer navigation">
+        <Link href="/guides">Guides</Link>
         <Link href="/about">About</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>

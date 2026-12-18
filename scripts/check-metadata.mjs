@@ -19,13 +19,13 @@ const pages = [
     file: 'index.html',
     route: '/',
     title: 'Free Online Video Tools | VideoGrabTool',
-    description: 'Free browser-based video tools. Calculate bitrate and size, make thumbnails, or compress video locally on your device.',
+    description: 'Free browser-based video utilities: estimate bitrate and file size, make thumbnails, or compress video locally. VideoGrabTool is not a video downloader.',
   },
   {
     file: 'about.html',
     route: '/about',
     title: 'About | VideoGrabTool',
-    description: 'Learn how VideoGrabTool provides a calculator, thumbnail maker, and local browser video compressor.',
+    description: 'Learn how VideoGrabTool provides browser-based video utilities: a calculator, thumbnail maker, and local compressor. Not a video downloader.',
   },
   {
     file: 'contact.html',
@@ -80,6 +80,36 @@ const pages = [
     route: '/video-compressor',
     title: 'Free Video Compressor | VideoGrabTool',
     description: 'Compress a video locally in your browser with FFmpeg WebAssembly. Choose a quality preset, view progress, and download the result without uploading your video.',
+  },
+  {
+    file: 'guides.html',
+    route: '/guides',
+    title: 'Video Guides | VideoGrabTool',
+    description: 'Practical guides to video bitrate, file size, thumbnail dimensions, browser compression, and how the VideoGrabTool utilities are tested.',
+  },
+  {
+    file: 'guides/video-bitrate-and-file-size.html',
+    route: '/guides/video-bitrate-and-file-size',
+    title: 'Video Bitrate and File Size Guide | VideoGrabTool',
+    description: 'Learn how video bitrate, duration, and file size relate, with formulas, worked examples, and the difference between MB and MiB.',
+  },
+  {
+    file: 'guides/video-thumbnail-sizes.html',
+    route: '/guides/video-thumbnail-sizes',
+    title: 'Video Thumbnail Sizes and Aspect Ratios | VideoGrabTool',
+    description: 'Choose thumbnail dimensions and aspect ratios with confidence. Includes JPEG vs PNG guidance and verified specs from YouTube, LinkedIn, and Vimeo.',
+  },
+  {
+    file: 'guides/compress-video-for-web.html',
+    route: '/guides/compress-video-for-web',
+    title: 'How to Compress Video for the Web | VideoGrabTool',
+    description: 'Understand browser-based video compression, codecs, quality presets, and limits, and learn how to prepare a clip for web playback locally.',
+  },
+  {
+    file: 'guides/how-we-test-video-tools.html',
+    route: '/guides/how-we-test-video-tools',
+    title: 'How We Test Our Video Tools | VideoGrabTool',
+    description: 'A plain-language look at how VideoGrabTool processes files locally and what its automated browser, metadata, and build checks actually verify.',
   },
   {
     file: 'open-source-notices.html',
@@ -289,6 +319,162 @@ for (const page of toolStructuredData) {
     check(`out/${page.file} breadcrumb first item`, items[0]?.item, SITE_URL)
     check(`out/${page.file} breadcrumb last item`, items[1]?.item, canonical)
     check(`out/${page.file} breadcrumb last name`, items[1]?.name, page.name)
+  }
+}
+
+// Structured data on the guides hub and individual guides must parse and stay truthful.
+const guidesIndexData = {
+  file: 'guides.html',
+  route: '/guides',
+  description: 'Practical guides to video bitrate, file size, thumbnail dimensions, browser compression, and how the VideoGrabTool utilities are tested.',
+  items: [
+    { name: 'Video bitrate and file size: how to estimate an export', url: '/guides/video-bitrate-and-file-size' },
+    { name: 'Video thumbnail sizes, aspect ratios, and formats', url: '/guides/video-thumbnail-sizes' },
+    { name: 'How to compress a video for the web in your browser', url: '/guides/compress-video-for-web' },
+    { name: 'How we test our video tools and what we do not claim', url: '/guides/how-we-test-video-tools' },
+  ],
+}
+
+const guideStructuredData = [
+  {
+    file: 'guides/video-bitrate-and-file-size.html',
+    route: '/guides/video-bitrate-and-file-size',
+    name: 'Video bitrate and file size: how to estimate an export',
+    description: 'Learn how video bitrate, duration, and file size relate, with formulas, worked examples, and the difference between MB and MiB.',
+  },
+  {
+    file: 'guides/video-thumbnail-sizes.html',
+    route: '/guides/video-thumbnail-sizes',
+    name: 'Video thumbnail sizes, aspect ratios, and formats',
+    description: 'Choose thumbnail dimensions and aspect ratios with confidence. Includes JPEG vs PNG guidance and verified specs from YouTube, LinkedIn, and Vimeo.',
+  },
+  {
+    file: 'guides/compress-video-for-web.html',
+    route: '/guides/compress-video-for-web',
+    name: 'How to compress a video for the web in your browser',
+    description: 'Understand browser-based video compression, codecs, quality presets, and limits, and learn how to prepare a clip for web playback locally.',
+  },
+  {
+    file: 'guides/how-we-test-video-tools.html',
+    route: '/guides/how-we-test-video-tools',
+    name: 'How we test our video tools and what we do not claim',
+    description: 'A plain-language look at how VideoGrabTool processes files locally and what its automated browser, metadata, and build checks actually verify.',
+  },
+]
+
+function parseJsonLd(file, html) {
+  const blocks = jsonLdBlocks(html)
+  check(`out/${file} JSON-LD block count`, blocks.length, 1)
+  if (blocks.length !== 1) return null
+  try {
+    return JSON.parse(blocks[0])
+  } catch (error) {
+    failures++
+    console.error(`FAIL out/${file} JSON-LD is not valid JSON: ${error.message}`)
+    return null
+  }
+}
+
+{
+  const file = path.join(outDir, guidesIndexData.file)
+  if (!fs.existsSync(file)) {
+    failures++
+    console.error(`FAIL missing output file: out/${guidesIndexData.file}`)
+  } else {
+    const html = fs.readFileSync(file, 'utf8')
+    const data = parseJsonLd(guidesIndexData.file, html)
+    if (data) {
+      const canonical = canonicalFor(guidesIndexData.route)
+      const graph = Array.isArray(data['@graph']) ? data['@graph'] : []
+      const collection = graph.find((node) => node?.['@type'] === 'CollectionPage')
+      const breadcrumb = graph.find((node) => node?.['@type'] === 'BreadcrumbList')
+      check(`out/${guidesIndexData.file} JSON-LD @context`, data['@context'], 'https://schema.org')
+      if (!collection) {
+        failures++
+        console.error(`FAIL out/${guidesIndexData.file} JSON-LD is missing CollectionPage`)
+      } else {
+        check(`out/${guidesIndexData.file} JSON-LD name`, collection.name, 'Video Guides')
+        check(`out/${guidesIndexData.file} JSON-LD url`, collection.url, canonical)
+        check(`out/${guidesIndexData.file} JSON-LD description`, collection.description, guidesIndexData.description)
+        check(`out/${guidesIndexData.file} JSON-LD isPartOf.url`, collection.isPartOf?.url, SITE_URL)
+        const list = collection.mainEntity
+        check(`out/${guidesIndexData.file} JSON-LD mainEntity type`, list?.['@type'], 'ItemList')
+        const items = Array.isArray(list?.itemListElement) ? list.itemListElement : []
+        check(`out/${guidesIndexData.file} JSON-LD item count`, items.length, guidesIndexData.items.length)
+        guidesIndexData.items.forEach((expected, index) => {
+          check(`out/${guidesIndexData.file} JSON-LD item ${index + 1} position`, items[index]?.position, index + 1)
+          check(`out/${guidesIndexData.file} JSON-LD item ${index + 1} name`, items[index]?.name, expected.name)
+          check(`out/${guidesIndexData.file} JSON-LD item ${index + 1} url`, items[index]?.url, canonicalFor(expected.url))
+        })
+      }
+      if (!breadcrumb) {
+        failures++
+        console.error(`FAIL out/${guidesIndexData.file} JSON-LD is missing BreadcrumbList`)
+      } else {
+        const items = Array.isArray(breadcrumb.itemListElement) ? breadcrumb.itemListElement : []
+        check(`out/${guidesIndexData.file} breadcrumb item count`, items.length, 2)
+        check(`out/${guidesIndexData.file} breadcrumb position 1`, items[0]?.position, 1)
+        check(`out/${guidesIndexData.file} breadcrumb position 2`, items[1]?.position, 2)
+        check(`out/${guidesIndexData.file} breadcrumb first item`, items[0]?.item, SITE_URL)
+        check(`out/${guidesIndexData.file} breadcrumb last item`, items[1]?.item, canonical)
+        check(`out/${guidesIndexData.file} breadcrumb last name`, items[1]?.name, 'Guides')
+      }
+    }
+  }
+}
+
+for (const page of guideStructuredData) {
+  const file = path.join(outDir, page.file)
+  if (!fs.existsSync(file)) {
+    failures++
+    console.error(`FAIL missing output file: out/${page.file}`)
+    continue
+  }
+
+  const html = fs.readFileSync(file, 'utf8')
+  const data = parseJsonLd(page.file, html)
+  if (!data) continue
+
+  const canonical = canonicalFor(page.route)
+  const graph = Array.isArray(data['@graph']) ? data['@graph'] : []
+  const article = graph.find((node) => node?.['@type'] === 'Article')
+  const breadcrumb = graph.find((node) => node?.['@type'] === 'BreadcrumbList')
+  check(`out/${page.file} JSON-LD @context`, data['@context'], 'https://schema.org')
+
+  if (!article) {
+    failures++
+    console.error(`FAIL out/${page.file} JSON-LD is missing Article`)
+  } else {
+    check(`out/${page.file} JSON-LD headline`, article.headline, page.name)
+    check(`out/${page.file} JSON-LD description`, article.description, page.description)
+    check(`out/${page.file} JSON-LD url`, article.url, canonical)
+    check(`out/${page.file} JSON-LD mainEntityOfPage`, article.mainEntityOfPage, canonical)
+    check(`out/${page.file} JSON-LD inLanguage`, article.inLanguage, 'en')
+    check(`out/${page.file} JSON-LD isPartOf.url`, article.isPartOf?.url, SITE_URL)
+    check(`out/${page.file} JSON-LD publisher.name`, article.publisher?.name, 'VideoGrabTool')
+    check(`out/${page.file} JSON-LD publisher.url`, article.publisher?.url, SITE_URL)
+    for (const field of ['author', 'datePublished', 'dateModified', 'aggregateRating', 'review']) {
+      if (article[field] !== undefined) {
+        failures++
+        console.error(`FAIL out/${page.file} JSON-LD must not invent ${field}`)
+      }
+    }
+  }
+
+  if (!breadcrumb) {
+    failures++
+    console.error(`FAIL out/${page.file} JSON-LD is missing BreadcrumbList`)
+  } else {
+    const items = Array.isArray(breadcrumb.itemListElement) ? breadcrumb.itemListElement : []
+    check(`out/${page.file} breadcrumb item count`, items.length, 3)
+    check(`out/${page.file} breadcrumb position 1`, items[0]?.position, 1)
+    check(`out/${page.file} breadcrumb position 2`, items[1]?.position, 2)
+    check(`out/${page.file} breadcrumb position 3`, items[2]?.position, 3)
+    check(`out/${page.file} breadcrumb first item`, items[0]?.item, SITE_URL)
+    check(`out/${page.file} breadcrumb middle item`, items[1]?.item, canonicalFor('/guides'))
+    check(`out/${page.file} breadcrumb middle name`, items[1]?.name, 'Guides')
+    check(`out/${page.file} breadcrumb last item`, items[2]?.item, canonical)
+    check(`out/${page.file} breadcrumb last name`, items[2]?.name, page.name)
   }
 }
 

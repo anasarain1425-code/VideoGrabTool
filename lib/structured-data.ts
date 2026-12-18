@@ -53,3 +53,85 @@ export function toolPageStructuredData({
     ],
   }
 }
+
+export type GuideStructuredDataInput = {
+  /** On-page guide heading, used for the article headline and final breadcrumb name. */
+  name: string
+  /** Route beginning with a slash. */
+  path: string
+  description: string
+}
+
+/**
+ * Builds the Article + BreadcrumbList JSON-LD for an individual guide.
+ *
+ * Guides have no named author or publication date recorded in this repository,
+ * so those fields are omitted rather than invented.
+ */
+export function guideStructuredData({ name, path, description }: GuideStructuredDataInput) {
+  const url = absoluteUrl(path)
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: name,
+        description,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+        publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: absoluteUrl('/guides') },
+          { '@type': 'ListItem', position: 3, name, item: url },
+        ],
+      },
+    ],
+  }
+}
+
+export type GuidesIndexStructuredDataInput = {
+  description: string
+  guides: { name: string; path: string }[]
+}
+
+/** Builds the CollectionPage + ItemList + BreadcrumbList JSON-LD for the guides hub. */
+export function guidesIndexStructuredData({ description, guides }: GuidesIndexStructuredDataInput) {
+  const url = absoluteUrl('/guides')
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Video Guides',
+        description,
+        url,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: guides.map((guide, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: guide.name,
+            url: absoluteUrl(guide.path),
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: url },
+        ],
+      },
+    ],
+  }
+}
