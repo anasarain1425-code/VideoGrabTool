@@ -77,7 +77,7 @@ export default function HomePage() {
 
       <section className="how-section" aria-labelledby="how-heading">
         <div><p className="eyebrow">Simple and local</p><h2 id="how-heading">Use a tool in three steps</h2></div>
-        <ol className="steps-list"><li><span>1</span><div><strong>Open a tool</strong><p>Choose the calculator, thumbnail maker, or compressor. No sign-up is needed.</p></div></li><li><span>2</span><div><strong>Select a video if you want</strong><p>The file is read from your device by your browser; it is not sent to our server.</p></div></li><li><span>3</span><div><strong>Get your result</strong><p>View your calculation, save a thumbnail, or download the locally compressed video.</p></div></li></ol>
+        <ol className="steps-list"><li><span>1</span><div><strong>Open a tool</strong><p>Choose the calculator, thumbnail maker, or compressor. No sign-up is needed.</p></div></li><li><span>2</span><div><strong>Select a video if you want</strong><p>The file is read from your device by your browser; it is not uploaded.</p></div></li><li><span>3</span><div><strong>Get your result</strong><p>View your calculation, save a thumbnail, or download the locally compressed video.</p></div></li></ol>
       </section>
 
       <section className="content-section" aria-labelledby="local-heading">

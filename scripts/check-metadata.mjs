@@ -31,7 +31,7 @@ const pages = [
     file: 'contact.html',
     route: '/contact',
     title: 'Contact | VideoGrabTool',
-    description: 'Contact the VideoGrabTool team with feedback, accessibility concerns, or technical issues.',
+    description: 'Contact VideoGrabTool with feedback, accessibility concerns, or technical issues.',
   },
   {
     file: 'cookies.html',
@@ -49,7 +49,7 @@ const pages = [
     file: 'privacy.html',
     route: '/privacy',
     title: 'Privacy Policy | VideoGrabTool',
-    description: 'How VideoGrabTool handles local video files and ordinary website requests.',
+    description: 'How VideoGrabTool handles local video files, website requests, analytics, and privacy choices.',
   },
   {
     file: 'refunds.html',

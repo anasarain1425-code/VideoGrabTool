@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Contact',
-  description: 'Contact the VideoGrabTool team with feedback, accessibility concerns, or technical issues.',
+  description: 'Contact VideoGrabTool with feedback, accessibility concerns, or technical issues.',
   path: '/contact',
 });
 
@@ -39,7 +39,7 @@ export default function ContactPage() {
       </section>
       <section className="content-section">
         <h2>Response times</h2>
-        <p>We aim to reply within five business days. VideoGrabTool is a small project, so response times can vary.</p>
+        <p>VideoGrabTool is a small project, so response times can vary and no fixed response time is guaranteed.</p>
       </section>
     </article>
   );

@@ -82,4 +82,4 @@ The FFmpeg wrapper is MIT licensed; the pinned `@ffmpeg/core` WebAssembly build 
 
 ## Privacy and contact
 
-The site loads Google Analytics 4 for aggregate usage measurement. The [Privacy Policy](/privacy) and [Cookie Policy](/cookies) describe this and the local-only video processing. See also the [Terms of Use](/terms), [About](/about), and [Contact](/contact) pages. Contact: support@videograbtool.com.
+The site can load Google Analytics 4 for aggregate usage measurement, but only after a visitor selects **Accept Analytics**; analytics is off by default. The site does not currently display advertisements or load ad scripts. The [Privacy Policy](/privacy) and [Cookie Policy](/cookies) describe the analytics choice, local-only video processing, and the current advertising status. See also the [Terms of Use](/terms), [About](/about), and [Contact](/contact) pages. Contact: support@videograbtool.com.

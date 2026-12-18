@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <article className="page-content legal-page">
-      <p className="eyebrow">About us</p>
+      <p className="eyebrow">About</p>
       <h1>Helpful video tools, built to run locally</h1>
       <p className="lead-copy">VideoGrabTool is a small set of free browser tools for everyday video tasks: estimating bitrate and file size, saving a thumbnail frame, and compressing a clip.</p>
       <p className="guide-callout"><strong>VideoGrabTool is not a video downloader.</strong> It provides browser-based video utilities that work only with video files you choose from your own device. It does not fetch or save videos from YouTube, social platforms, or other websites.</p>

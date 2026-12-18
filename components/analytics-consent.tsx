@@ -159,7 +159,7 @@ export function AnalyticsConsent() {
     setReady(true);
     if (stored === null) {
       setBannerOpen(true);
-      setAnnouncement('Analytics preferences. Analytics is off until you choose. Use Accept Analytics or Reject Analytics.');
+      setAnnouncement('Analytics preferences. Analytics is off by default and only runs if you accept. Use Accept Analytics or Reject Analytics.');
     } else if (stored === 'granted' && !loadedOnMount.current) {
       loadedOnMount.current = true;
       loadAnalytics();
@@ -212,7 +212,7 @@ export function AnalyticsConsent() {
         setAnnouncement('Analytics denied in another tab.');
         disableAnalytics();
       } else {
-        setAnnouncement('Analytics preference cleared. Analytics is off until you choose.');
+        setAnnouncement('Analytics preference cleared. Analytics is off by default and only runs if you accept.');
         disableAnalytics();
       }
     };
@@ -291,6 +291,13 @@ export function AnalyticsConsent() {
     }
   }
 
+  const explanation =
+    choice === null
+      ? 'Analytics is off by default and only runs if you accept. Rejecting keeps it off, and continued browsing does not count as consent. You can change your choice later through Analytics preferences in the footer or on the Cookie Policy page.'
+      : choice === 'granted'
+        ? 'Analytics is currently allowed. You can change your choice at any time through Analytics preferences in the footer or on the Cookie Policy page.'
+        : 'Analytics is currently disabled. You can change your choice at any time through Analytics preferences in the footer or on the Cookie Policy page.';
+
   return (
     <>
       <p className="consent-sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -324,9 +331,8 @@ export function AnalyticsConsent() {
               <p className="consent-eyebrow">Your choice</p>
               <h2 id="analytics-consent-title">Analytics preferences</h2>
               <p id="analytics-consent-text">
-                VideoGrabTool can use Google Analytics to measure aggregate traffic. Analytics is off until you
-                choose. Rejecting keeps it off, and continued browsing does not count as consent. You can change
-                this later through Analytics preferences in the footer or on the Cookie Policy page.
+                VideoGrabTool can use Google Analytics to measure aggregate traffic.{' '}
+                {explanation}
               </p>
               {choice && (
                 <p className="consent-current">

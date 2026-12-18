@@ -32,7 +32,7 @@ export default function VideoCompressorPage() {
       <header className="tool-intro">
         <p className="eyebrow">Tool 03 · Runs on your device</p>
         <h1>Video compressor</h1>
-        <p>Re-encode a video in this browser tab with FFmpeg WebAssembly. Your selected video is processed locally and is never sent to our server.</p>
+        <p>Re-encode a video in this browser tab with FFmpeg WebAssembly. Your selected video is processed locally and is never uploaded.</p>
       </header>
       <VideoCompressor />
       <section className="content-section">

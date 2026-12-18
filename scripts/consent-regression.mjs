@@ -258,6 +258,7 @@ function stateExpression() {
     script: !!document.getElementById('${GA_SCRIPT_ID}'),
     disabled: window['${GA_DISABLE_KEY}'] === true,
     announcement: document.querySelector('.consent-sr-only')?.textContent ?? '',
+    explanation: document.querySelector('#analytics-consent-text')?.textContent?.replace(/\\s+/g, ' ').trim() ?? '',
     cookies: document.cookie.split(';').map((entry) => entry.trim()).filter(Boolean),
     gtagExecutions: window.__mockGtagExecutions || 0,
     activeTag: document.activeElement?.tagName ?? '',
@@ -328,7 +329,10 @@ try {
   assert.equal(initial.stored, null);
   assert.equal(initial.script, false);
   assert.equal(initial.gtagExecutions, 0);
-  assert.match(initial.announcement, /Analytics is off until you choose/);
+  assert.match(initial.announcement, /Analytics is off by default/);
+  assert.match(initial.explanation, /Analytics is off by default and only runs if you accept/);
+  assert.match(initial.explanation, /continued browsing does not count as consent/);
+  assert.doesNotMatch(initial.explanation, /currently allowed|currently disabled|off until you choose/i);
   assert.equal(tabA.scriptLoads.length, 0, 'Default state never requests gtag.js.');
   assert.equal(tabA.collects.length, 0, 'Default state never sends an analytics collect request.');
   assert.equal(await tabA.evaluate('document.activeElement === document.querySelector(".consent-banner")'), false, 'First visit does not steal keyboard focus.');
@@ -410,6 +414,10 @@ try {
   // 4. Reject: disables GA, removes script and accessible cookies, restores focus.
   await openPreferences(tabA);
   assert.equal(await tabA.evaluate('document.activeElement === document.querySelector(".consent-banner")'), true, 'Opening preferences focuses the banner.');
+  const grantedBanner = await state(tabA);
+  assert.match(grantedBanner.explanation, /Analytics is currently allowed/);
+  assert.match(grantedBanner.explanation, /change your choice at any time/);
+  assert.doesNotMatch(grantedBanner.explanation, /off by default|off until you choose|currently disabled/i);
   const rejectedScripts = tabA.scriptLoads.length;
   await tabA.evaluate('document.cookie = "vgt_unrelated_pref=keep; Path=/"');
   await tabA.click('.consent-reject');
@@ -444,6 +452,11 @@ try {
 
   // 6. Keyboard access: focus is not trapped, and Escape closes and restores focus.
   await openPreferences(tabA);
+  const deniedBanner = await state(tabA);
+  assert.match(deniedBanner.explanation, /Analytics is currently disabled/);
+  assert.match(deniedBanner.explanation, /change your choice at any time/);
+  assert.doesNotMatch(deniedBanner.explanation, /off by default|off until you choose|currently allowed/i);
+  console.log('PASS banner copy: undecided explains default-off; granted explains currently allowed; denied explains currently disabled.');
   for (const expected of [/Privacy Policy/, /Cookie Policy/, /Accept Analytics/, /Reject Analytics/, /Close/]) {
     await tabA.key('Tab', 'Tab', 9);
     assert.match(await tabA.evaluate('document.activeElement?.textContent ?? ""'), expected);
